@@ -73,6 +73,20 @@ body {
   color: var(--text); font-size: 14px;
 }
 #app { height: 100vh; display: flex; background: transparent; }
+/* 苹果式氛围底光：给玻璃卡片提供可被模糊的色彩层次（固定层，不随滚动，极低透明度不影响阅读） */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(560px 420px at 8% 0%, rgba(9,105,218,.13), transparent 70%),
+    radial-gradient(640px 480px at 92% 8%, rgba(130,80,223,.11), transparent 70%),
+    radial-gradient(700px 520px at 50% 100%, rgba(26,127,55,.10), transparent 70%);
+}
+html.dark body::before {
+  background:
+    radial-gradient(560px 420px at 8% 0%, rgba(56,139,253,.16), transparent 70%),
+    radial-gradient(640px 480px at 92% 8%, rgba(163,113,247,.13), transparent 70%),
+    radial-gradient(700px 520px at 50% 100%, rgba(63,185,80,.11), transparent 70%);
+}
 ::selection { background: rgba(9,105,218,.25); }
 
 /* 全局细滚动条 */
@@ -181,15 +195,22 @@ body {
 .page-title { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
 .page-sub { color: var(--muted); margin: 6px 0 24px; line-height: 1.7; }
 .card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  background: rgba(255,255,255,.68);
+  border: 1px solid rgba(31,35,40,.08); border-radius: 12px;
   padding: 22px 24px; margin-bottom: 18px;
-  box-shadow: 0 1px 2px rgba(31,35,40,.05), 0 4px 16px rgba(31,35,40,.04);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 1px 2px rgba(31,35,40,.05), 0 4px 16px rgba(31,35,40,.05);
   transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
 .card:hover {
-  border-color: rgba(31,35,40,.2);
+  border-color: rgba(31,35,40,.16);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(31,35,40,.06), 0 12px 32px rgba(31,35,40,.09);
+  box-shadow: 0 2px 4px rgba(31,35,40,.06), 0 12px 32px rgba(31,35,40,.1);
+}
+/* 不支持 backdrop-filter 的浏览器回退为实底卡片 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card { background: var(--card); border-color: var(--border); }
 }
 .card h3 { font-size: 16px; margin-bottom: 14px; letter-spacing: -.01em; }
 .card h3::before {
@@ -198,10 +219,12 @@ body {
   margin-right: 8px; vertical-align: -1.5px;
 }
 html.dark .card {
-  box-shadow: 0 1px 2px rgba(1,4,9,.45), 0 4px 16px rgba(1,4,9,.35);
+  background: rgba(22,27,34,.62);
+  border-color: rgba(240,246,252,.09);
+  box-shadow: 0 1px 2px rgba(1,4,9,.5), 0 4px 16px rgba(1,4,9,.4);
 }
 html.dark .card:hover {
-  border-color: rgba(240,246,252,.18);
+  border-color: rgba(240,246,252,.2);
   box-shadow: 0 2px 4px rgba(1,4,9,.55), 0 12px 32px rgba(1,4,9,.5);
 }
 .empty { text-align: center; color: var(--muted); padding: 34px 0; }
@@ -481,6 +504,8 @@ a.link:hover { text-decoration: underline; }
 .modal-mask {
   position: fixed; inset: 0; z-index: 200; background: rgba(31,35,40,.5);
   display: flex; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: mask-in .18s ease;
 }
 @keyframes mask-in { from { opacity: 0; } }
