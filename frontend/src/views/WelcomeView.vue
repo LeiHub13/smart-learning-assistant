@@ -131,6 +131,7 @@
     <footer class="wl-foot">
       <div class="wl-tech">Java 业务骨架 · Python langchain AI 服务 · Agnes</div>
       <div>© {{ year }} 智学助手 · 让每一次学习都有反馈</div>
+      <BeianBadge />
     </footer>
   </div>
 </template>
@@ -140,6 +141,7 @@ import { onBeforeUnmount, onMounted, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { getToken } from '../api'
 import AppIcon from '../components/AppIcon.vue'
+import BeianBadge from '../components/BeianBadge.vue'
 
 const router = useRouter()
 const logged = !!getToken()

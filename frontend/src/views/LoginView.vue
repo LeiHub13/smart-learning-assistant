@@ -112,7 +112,10 @@
         </div><!-- /tk-mode -->
       </div>
 
-      <div class="tk-foot tk-rise" style="--d:.5s">© {{ year }} 智学助手 · 让每一次学习都有反馈</div>
+      <div class="tk-foot tk-rise" style="--d:.5s">
+        <div>© {{ year }} 智学助手 · 让每一次学习都有反馈</div>
+        <BeianBadge />
+      </div>
     </section>
   </div>
 </template>
@@ -122,6 +125,7 @@ import { onUnmounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, setToken } from '../api'
 import AppIcon from '../components/AppIcon.vue'
+import BeianBadge from '../components/BeianBadge.vue'
 
 const router = useRouter()
 const mode = ref('login') // login | register | forgot
