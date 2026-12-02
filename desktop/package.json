@@ -1,0 +1,21 @@
+{
+  "name": "zhixue-desktop",
+  "version": "1.0.0",
+  "description": "智学助手 Windows 桌面端（Electron 壳 + 本地网关，复用 frontend/ 构建产物）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "electron . --dev",
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "icon": "node scripts/make-icon.js"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6"
+  }
+}

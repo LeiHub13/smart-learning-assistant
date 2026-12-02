@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>服务器设置</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: #1f2328;
+      background: #f6f8fa;
+      padding: 20px 24px;
+    }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d9e0;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9,105,218,.15); }
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+    .hint { color: #59636e; font-size: 12px; margin-top: 6px; line-height: 1.6; }
+    .actions { margin-top: 20px; display: flex; align-items: center; gap: 12px; }
+    button {
+      padding: 8px 22px;
+      background: #0969da;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #0550ae; }
+    button:disabled { background: #8c959f; cursor: not-allowed; }
+    #status { font-size: 13px; }
+    #status.ok { color: #1a7f37; }
+    #status.err { color: #cf222e; }
+  </style>
+</head>
+<body>
+  <div class="field">
+    <label for="upstream">服务器地址</label>
+    <input id="upstream" type="text" spellcheck="false" placeholder="http://47.117.57.44" />
+    <div class="hint">
+      桌面端通过本机网关把 /api、/ws、/files 转发到该地址（含端口）。<br />
+      例：生产 http://47.117.57.44；本机联调 http://localhost:8080。
+    </div>
+  </div>
+  <div class="field">
+    <label class="check">
+      <input id="ignoreSelfSigned" type="checkbox" />
+      忽略上游自签名 HTTPS 证书
+    </label>
+    <div class="hint">仅建议在自建服务器调试时开启，默认关闭。</div>
+  </div>
+  <div class="actions">
+    <button id="save">保存并连接</button>
+    <span id="status"></span>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const status = $('status')
+
+    function show(msg, ok) {
+      status.textContent = msg
+      status.className = ok ? 'ok' : 'err'
+    }
+
+    window.zhixueSettings.get().then((cfg) => {
+      $('upstream').value = cfg.upstream || ''
+      $('ignoreSelfSigned').checked = cfg.ignoreSelfSigned === true
+      if (cfg.isDev) show('开发模式：窗口加载 Vite dev server，此设置暂不生效', true)
+    })
+
+    $('save').addEventListener('click', async () => {
+      $('save').disabled = true
+      status.textContent = ''
+      const res = await window.zhixueSettings.save({
+        upstream: $('upstream').value,
+        ignoreSelfSigned: $('ignoreSelfSigned').checked
+      })
+      $('save').disabled = false
+      if (res.ok) {
+        show('已保存，正在连接 ' + res.upstream, true)
+        setTimeout(() => window.close(), 800)
+      } else {
+        show(res.message || '保存失败', false)
+      }
+    })
+
+    $('upstream').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('save').click()
+    })
+  </script>
+</body>
+</html>

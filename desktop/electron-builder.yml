@@ -1,0 +1,30 @@
+# 打包配置：NSIS 安装包，只出 Windows
+appId: com.zhixue.assistant.desktop
+productName: 智学助手
+directories:
+  output: dist
+files:
+  - main.js
+  - gateway.js
+  - settings-store.js
+  - settings.html
+  - preload-settings.js
+  - package.json
+  - "!**/*.md"
+# 前端构建产物放进安装包 resources/frontend-dist，由 gateway.js 静态托管
+extraResources:
+  - from: ../frontend/dist
+    to: frontend-dist
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: 智学助手
+  artifactName: zhixue-setup-${version}.${ext}
