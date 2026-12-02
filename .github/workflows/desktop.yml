@@ -27,14 +27,11 @@ jobs:
           npm ci
           npm run build
 
-      - name: 生成图标
-        working-directory: desktop
-        run: npm run icon
-
       - name: 打包桌面端
         working-directory: desktop
         run: |
           npm ci
+          npm run icon
           npx electron-builder --win --publish never
 
       - name: 上传安装包
